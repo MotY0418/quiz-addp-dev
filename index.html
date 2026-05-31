@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>⚡ PHP Mastery Quiz | Dark Aesthetic Edition</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0f1e, #03050b);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      color: #eef4ff;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      background: linear-gradient(135deg, #c084fc, #60a5fa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: #9ca3af;
+      margin-top: 0.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.2);
+      padding-bottom: 0.75rem;
+    }
+
+    .tab-btn {
+      background: rgba(15, 25, 45, 0.8);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      padding: 0.7rem 1.8rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #cbd5e6;
+    }
+
+    .tab-btn:hover {
+      background: #1e2a4e;
+      border-color: #60a5fa;
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(95deg, #3b82f6, #8b5cf6);
+      border-color: transparent;
+      color: white;
+      box-shadow: 0 8px 18px rgba(59,130,246,0.3);
+    }
+
+    .question-card {
+      background: rgba(12, 18, 28, 0.75);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: all 0.2s;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    }
+
+    .question-card.correct-highlight {
+      border-left: 4px solid #4ade80;
+      background: rgba(74, 222, 128, 0.05);
+    }
+
+    .question-card.wrong-highlight {
+      border-left: 4px solid #f87171;
+      background: rgba(248, 113, 113, 0.05);
+    }
+
+    .q-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+      color: #e2e8ff;
+      line-height: 1.4;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .option-label {
+      background: #0f172ab3;
+      border: 1px solid #334155;
+      border-radius: 60px;
+      padding: 0.6rem 1.4rem;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .option-label:hover:not(.disabled) {
+      background: #1e2a4e;
+      border-color: #60a5fa;
+    }
+
+    .option-label.disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    input[type="radio"] {
+      accent-color: #8b5cf6;
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      background: #1e293b;
+      border: none;
+      padding: 0.7rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 1rem;
+      color: #eef4ff;
+      border: 1px solid #3b4e6e;
+    }
+
+    .btn-primary {
+      background: linear-gradient(100deg, #3b82f6, #7c3aed);
+      border: none;
+      box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.02);
+    }
+
+    .btn-secondary:hover {
+      background: #1e293b;
+    }
+
+    .score-area {
+      background: #02061780;
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      margin-top: 1rem;
+      border: 1px solid #3b82f650;
+    }
+
+    .score-text {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #a5f3c3;
+    }
+
+    .feedback-section {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 1.5rem;
+      border: 1px solid rgba(96, 165, 250, 0.2);
+    }
+
+    .feedback-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      color: #fbbf24;
+    }
+
+    .wrong-answer-item {
+      background: rgba(248, 113, 113, 0.1);
+      border-left: 3px solid #f87171;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+      border-radius: 0.8rem;
+    }
+
+    .wrong-question {
+      font-weight: 600;
+      color: #fca5a5;
+      margin-bottom: 0.4rem;
+    }
+
+    .wrong-detail {
+      font-size: 0.85rem;
+      color: #cbd5e6;
+      margin-top: 0.3rem;
+    }
+
+    .wrong-detail span {
+      color: #fbbf24;
+      font-weight: 500;
+    }
+
+    .perfect-score {
+      color: #4ade80;
+      text-align: center;
+      padding: 1rem;
+      font-size: 1.1rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 0.8rem;
+      color: #4b5563;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 1rem; }
+      .q-text { font-size: 1rem; }
+      .option-label { padding: 0.4rem 1rem; font-size: 0.85rem; }
+      .tab-btn { padding: 0.5rem 1rem; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="hero">
+    <h1>⚡ PHP DARK EXAM</h1>
+    <p>master variables · arrays · conditionals · functions · strings</p>
+  </div>
+
+  <div class="tabs">
+    <button data-module="module1" class="tab-btn active">📘 Module 1 · Basics</button>
+    <button data-module="module2" class="tab-btn">⚙️ Module 2 · Control & Operators</button>
+    <button data-module="module3" class="tab-btn">📦 Module 3 · Arrays & Functions</button>
+    <button data-module="module4" class="tab-btn">🧵 Module 4 · Strings & Dates</button>
+    <button data-module="all" class="tab-btn">🔥 ALL MODULES</button>
+  </div>
+
+  <div id="quizRenderArea"></div>
+</div>
+<footer>✧ each quiz shuffles questions randomly | submit to see which answers were wrong and the correct answers ✧</footer>
+
+<script>
+  const MASTER_QUESTIONS = [];
+
+  function addQ(text, options, correctIdx, module) {
+    MASTER_QUESTIONS.push({ text, options: [...options], correct: correctIdx, module });
+  }
+
+  // MODULE 1
+  addQ("All php files must be saved on htdocs folder", ["True", "False"], 0, 1);
+  addQ("PHP contains more libraries and thousands of functions", ["True", "False"], 0, 1);
+  addQ("How many domains had PHP installed on May 22, 2000?", ["1.6 million", "2.6 million", "3.6 million", "4.6 million"], 1, 1);
+  addQ("PHP means", ["Personal Home Packets", "Personal High Page", "Personal Home Page", "Personal High Packets"], 2, 1);
+  addQ("Closing tag for PHP scripts", ["?>", "</php>", "%>", "\\>"], 0, 1);
+  addQ("Language construct used to output one or more strings", ["Output", "Echo", "Out", "Send"], 1, 1);
+  addQ("HTML is one of the requirements to use PHP", ["True", "False"], 0, 1);
+  addQ("Function also used for outputting strings", ["Send", "Out", "Output", "Print"], 3, 1);
+  addQ("Standard PHP tag", ["<% %>", "<?php ... ?>", "<%php ... %>", "<? ... ?>"], 1, 1);
+  addQ("Which of the following is not a code editor?", ["Dreamweaver", "MsPaint", "Netbeans", "Notepad++"], 1, 1);
+  addQ("How many types of comment does PHP have?", ["3", "5", "2", "4"], 0, 1);
+  addQ("Who develops PHP?", ["Rasmus Lefdor", "Rasmus Lerdorf", "Rasmus Lerdorf", "Rasmus Lerdorf"], 1, 1);
+  addQ("Open tag for PHP scripts", ["<=", "<?", "=>", ">?"], 1, 1);
+  addQ("URL used to open your created php files", ["mydrive", "google", "yahoo", "localhost"], 3, 1);
+  addQ("How many domains installed PHP 5?", ["10 million", "19 million", "12 million", "15 million"], 1, 1);
+  addQ("Returns the type of the variable", ["typeget()", "typeset()", "gettype()", "settype()"], 2, 1);
+  addQ("What is OS?", ["Out System", "Operating System", "Operation System", "Outgoing System"], 1, 1);
+  addQ("Allow multiple items of same type to be aggregated", ["Scalar datatypes", "Single datatypes", "Modular datatypes", "Compound datatypes"], 3, 1);
+  addQ("Which is not part of Web Architecture?", ["Database", "USB connection", "Internet", "Page Request"], 1, 1);
+  addQ("Oracle is example of database that PHP can use", ["True", "False"], 0, 1);
+  addQ("Converts a given variable to specific type", ["typeget()", "typeset()", "gettype()", "settype()"], 3, 1);
+  addQ("Asp style tag", ["<?...?>", "<...>", "<%...%>", "</.../>"], 2, 1);
+  addQ("Symbol used for multi-line comment", ["/*", "//", "#", "--"], 0, 1);
+  addQ("Presented as a binary number", ["%y", "%bn", "%n", "%b"], 3, 1);
+  addQ("Variables are not case sensitive", ["True", "False"], 1, 1);
+  addQ("Which of the following is not Linux OS?", ["Ubuntu", "Suse", "Debian", "Vista"], 3, 1);
+  addQ("Variable can only contain characters and underscore", ["special characters", "numeric letters", "alpha-numeric", "letters, numbers, underscore"], 3, 1);
+  addQ("Variables are like a", ["Operator", "Container", "Symbol", "Value"], 1, 1);
+  addQ("PHP is embedded commonly on", ["JavaScript", "HTML", "CSS", "SQL"], 1, 1);
+  addQ("Variable might contain string, numbers, arrays and objects", ["True", "False"], 0, 1);
+  addQ("Server-side scripting language that runs on Web server", ["JavaScript", "PHP", "C++", "Java"], 1, 1);
+  addQ("Which is not Mac OS?", ["Giraffe", "Cheetah", "Jaguar", "Puma"], 0, 1);
+  addQ("PHP requires to use a web browser", ["True", "False"], 0, 1);
+  addQ("Recursive acronym for PHP", ["Hyperline Preprocessor", "Hightext Processor", "Highlight Processor", "Hypertext Preprocessor"], 3, 1);
+  addQ("Try/catch exception handling introduced in which PHP version?", ["PHP2", "PHP4", "PHP5", "PHP3"], 2, 1);
+  addQ("PHP 4.0 Dubbed with", ["Zend scripting engine", "Zed scripting page", "Zell scripting engine", "Zen scripting page"], 0, 1);
+  addQ("PHP can be put anywhere in the code", ["True", "False"], 0, 1);
+  addQ("Short open tag", ["<?php...?>", "<?...?>", "<%php...%>", "<%...%>"], 1, 1);
+  addQ("PHP version that has Enterprise development", ["PHP4.0", "PHP3.0", "PHP2.0", "PHP1.0"], 0, 1);
+  addQ("Variables in PHP are not explicitly declared", ["True", "False"], 0, 1);
+  addQ("Term to combine two different strings", ["Concrete", "Combine", "Plus", "Concatenate"], 3, 1);
+  addQ("Comments can be put anywhere in the code", ["True", "False"], 0, 1);
+  addQ("PHP native support for SQList", ["True", "False"], 1, 1);
+  addQ("Version of PHP that supports Unicode", ["PHP3", "PHP4", "PHP5", "PHP6"], 3, 1);
+  addQ("What is the output of: <?php Echo 'Welcome to PHP'; ?>", ["welcome to php", "Welcome to PHP", "Welcome to php", "Error"], 1, 1);
+  addQ("PHP is a loosely typed language", ["True", "False"], 0, 1);
+  addQ("PHP can be created in code editors", ["True", "False"], 0, 1);
+
+  // MODULE 2
+  addQ("if($s==80 && $s<90) echo 'Rank B'; elseif($s>90) echo 'Rank A'; else echo 'Rank C'; $s=97 output?", ["Rank B", "Error", "Rank A", "Rank C"], 2, 2);
+  addQ("switch($m) { case 1: echo 'May'; case 2: echo 'June'; case 3: echo 'July'; } $m=2 output?", ["May", "June", "July", "MayJune"], 1, 2);
+  addQ("$x=10; echo ++$x; output?", ["14", "12", "13", "11"], 3, 2);
+  addQ("Which is not a looping statement?", ["Loop", "Do while", "While", "For"], 0, 2);
+  addQ("Addition-assignment symbol", ["++", "=+", "+", "+="], 3, 2);
+  addQ("if($a<$b) echo $a+$b; $a=100, $b=20 output?", ["Blank (no output)", "False", "True", "120"], 0, 2);
+  addQ("do{ echo $y++; } while($u<31); $u=30 output? (y starts 0)", ["32", "30", "33", "31"], 3, 2);
+  addQ("Associativity for assignment operators", ["Middle", "NA", "Left", "Right"], 3, 2);
+  addQ("if($v<=70) echo 'hooray'; else echo 'hello'; $v=70 output?", ["blank", "hooray", "hello", "invalid"], 1, 2);
+  addQ("Statement to jump to other section using labels", ["Continue", "Goto", "If", "Break"], 1, 2);
+  addQ("Operators for Boolean AND and Boolean OR", ["?:", "&A|", "&& and ||", "AND OR"], 2, 2);
+  addQ("Condition inside a condition is called?", ["Nested if", "If if", "Inside if", "If any"], 0, 2);
+  addQ("Another code for condition (alternative to if)", ["Switch", "Set", "Pick", "Get"], 0, 2);
+  addQ("Associativity for Bitwise AND, XOR, OR", ["Middle", "Left", "NA", "Right"], 1, 2);
+  addQ("while($a>0) { echo $a--; } $a=5 output?", ["12345", "4321", "54321", "1234"], 2, 2);
+  addQ("Multiplication-assignment symbol", ["**", "*=", "*", "=*"], 1, 2);
+  addQ("Associativity for Division, multiplication, modulus", ["NA", "Left", "Middle", "Right"], 1, 2);
+  addQ("if($s==80 && $s<90) echo 'Rank B'; elseif($s>90) echo 'Rank A'; else echo 'Rank C'; $s=50 output?", ["Rank C", "Error", "Rank B", "Rank A"], 0, 2);
+  addQ("switch($m) { case 1: echo 'May'; break; } $m=1 output?", ["June", "Invalid", "May", "July"], 2, 2);
+  addQ("Which is not a conditional statement?", ["Elseif", "Else", "If", "For"], 3, 2);
+  addQ("Characteristic that specifies how operations of same precedence are evaluated", ["Operator character", "Operator associativity", "Operator Purpose", "Operator precedence"], 1, 2);
+  addQ("Symbol for AND operator", ["$$", "&&", "%%", "&"], 1, 2);
+  addQ("Associativity for ternary operator", ["Right", "Middle", "Left", "NA"], 0, 2);
+  addQ("if(7 __ 4) echo 'true'; missing operator to make true", ["=", "!=", ">", "<"], 2, 2);
+  addQ("Characteristic that determines order of operand evaluation", ["Operator Purpose", "Operator character", "Operator precedence", "Operator associativity"], 3, 2);
+  addQ("You can create multiple statements inside a condition", ["True", "False"], 0, 2);
+  addQ("Symbol for greater than or equal to", [">", "<", ">=", "<="], 2, 2);
+  addQ("for($i=1; $i<5; $i++) { $x += $i; } echo $x; output? (x starts 0)", ["10", "12", "15", "9"], 0, 2);
+  addQ("Symbol for NOT operator", ["!", "@", "$", "#"], 0, 2);
+  addQ("Escape sequence for horizontal tab", ["\\t", "\\r", "\\n", "\\h"], 0, 2);
+  addQ("If($a == $b) is considered?", ["Invalid", "Valid"], 1, 2);
+  addQ("continue statement causes current loop iteration to end and continue to next iteration", ["True", "False"], 0, 2);
+  addQ("You can only use 50 cases in a switch statement", ["True", "False"], 1, 2);
+  addQ("You can use many if conditions in one PHP script", ["True", "False"], 0, 2);
+  addQ("How many conditions in: if(expression){ } else { }", ["4", "3", "1", "2"], 2, 2);
+  addQ("Increment symbol", ["++", "+", "-", "--"], 0, 2);
+  addQ("You can only use string inside case statement", ["True", "False"], 1, 2);
+  addQ("Symbol for identical to (identical operator)", ["===", "=", "==", "!="], 0, 2);
+  addQ("switch($m) { case 3: echo 'July'; } $m=3 output?", ["Jun", "May", "July", "Invalid"], 2, 2);
+  addQ("Complete syntax: if(expression){ } - what goes in parentheses?", ["Statement", "Condition", "Value", "Expression"], 3, 2);
+  addQ("Symbol for less than", [">=", "<=", "<", ">"], 2, 2);
+  addQ("Symbol for subtraction", ["+", "-", "-=", "="], 1, 2);
+
+  // MODULE 3
+  addQ("$array = array('orange','apple','grape','banana'); What is value at index 0?", ["banana", "apple", "grape", "orange"], 3, 3);
+  addQ("PHP array does not need to declare how many elements", ["True", "False"], 0, 3);
+  addQ("Function can have a return value", ["True", "False"], 0, 3);
+  addQ("Sorts by value in reverse order and assigns new numeric keys", ["arsort()", "krsort()", "rsort()", "asort()"], 2, 3);
+  addQ("Using foreach you can display both keys and values", ["True", "False"], 0, 3);
+  addQ("$g=200; function a(){ echo '5'; } function b(){ echo '4'; } a(); b(); output?", ["Error", "45", "200", "54"], 3, 3);
+  addQ("Function used to print array structure", ["print_s", "print_a", "print_r", "print_f"], 2, 3);
+  addQ("$f = array(102=>'red',101=>'blue',100=>'yellow'); krsort($f); print_r($f); output?", ["Array ([100]=>yellow [101]=>blue [102]=>red)", "Array ([102]=>yellow [101]=>blue [100]=>red)", "Array ([102]=>red [101]=>blue [100]=>yellow)", "Array ([100]=>red [101]=>blue [102]=>yellow)"], 2, 3);
+  addQ("Functions can be user-defined or predefined", ["True", "False"], 0, 3);
+  addQ("Prints additional info about size and type", ["var_size()", "var_add()", "var_info()", "var_dump()"], 3, 3);
+  addQ("Keyword to access variable outside function", ["Call", "Overall", "Global", "Default"], 2, 3);
+  addQ("You can insert CSS code inside a function", ["True", "False"], 0, 3);
+  addQ("ksort() and krsort() sort by values", ["True", "False"], 1, 3);
+  addQ("var_dump() adds extra type/size info vs print_r()", ["True", "False"], 0, 3);
+  addQ("You can pass values and return values from functions", ["True", "False"], 0, 3);
+  addQ("Correct syntax of a function", ["Function name(param)", "function name(param)", "Param (function name)", "Param_function"], 1, 3);
+  addQ("function count($val){ static $c=0; $c+=$val; echo $c; } count(4); count(3); output?", ["5", "Error", "105", "7"], 3, 3);
+  addQ("You can only use 10 elements in an array", ["True", "False"], 1, 3);
+  addQ("You can use functions in different ways", ["True", "False"], 0, 3);
+  addQ("$s='variable'; function f(){ global $s; echo 'function called '.$s; } f(); output?", ["function called variable", "function called undefined", "function variable", "function called"], 0, 3);
+  addQ("Debugging functions for arrays", ["print_c()/var_info()", "print_a()/var_size()", "print_p()/var_add()", "print_r()/var_dump()"], 3, 3);
+  addQ("Built-in PHP functions", ["Program functions", "User defined", "User functions", "Predefined functions"], 3, 3);
+  addQ("Function with static: count(4) count(3) output?", ["47", "43", "error", "7"], 3, 3);
+  addQ("Functions provided by the user", ["User defined function", "Predefined function", "User function", "Program function"], 0, 3);
+  addQ("Prints any type recursively", ["print_c()", "print_a()", "print_r()", "print_p()"], 2, 3);
+  addQ("function a($a,$b){ return $a+$b; } echo a(5,4); output?", ["Error", "4", "5", "9"], 3, 3);
+  addQ("foreach($arr as $key => $value) - key variable is?", ["$var", "$key", "$set", "$value"], 1, 3);
+  addQ("Functions are group of statements for specific task", ["False", "True"], 1, 3);
+  addQ("rsort(), arsort(), krsort() sort descending", ["False", "True"], 1, 3);
+  addQ("Array index references corresponding value", ["False", "True"], 1, 3);
+  addQ("Array can be used like C/C++ arrays", ["False", "True"], 1, 3);
+  addQ("Variables that retain values between function calls", ["Static", "Local", "Dynamic", "Global"], 0, 3);
+  addQ("Value of index 2 in fruit array?", ["orange", "banana", "apple", "grape"], 3, 3);
+  addQ("PHP array needs to declare size?", ["False", "True"], 0, 3);
+
+  // MODULE 4
+  addQ("Syntax to format local time and date", ["time()", "date(format[, timestamp])", "time_date()", "date_time()"], 1, 4);
+  addQ("Converts string to lowercase", ["stringtolow", "strtolower", "strlow", "lowerstr"], 1, 4);
+  addQ("Month format without leading zeros", ["m", "Z", "r", "n"], 3, 4);
+  addQ("Uppercase first letter of each word", ["wordscu()", "ucwords()", "uwords()", "cwords()"], 1, 4);
+  addQ("ceil(5.2) output?", ["Blank", "5", "Error", "6"], 3, 4);
+  addQ("Rounds number down", ["round()", "floor()", "bottom()", "down()"], 1, 4);
+  addQ("max(5.3,5,6,3) output?", ["5", "3", "5.3", "6"], 3, 4);
+  addQ("4-digit year format", ["y", "Y", "C", "r"], 1, 4);
+  addQ("Reverse a string", ["strrev", "revstr", "revstring", "stringrev"], 0, 4);
+  addQ("Not an array manipulation function", ["Implode", "Unset", "Explode", "Destroy"], 3, 4);
+  addQ("Random number with min/max", ["rndm(min,max)", "rand(min,max)", "random(min,max)", "ran(min,max)"], 1, 4);
+  addQ("Strip HTML/PHP tags", ["find_tags()", "strip_tags()", "tags_search()", "tags_get()"], 1, 4);
+  addQ("Convert string to uppercase", ["sturprep", "strtoupper", "upperstr", "stringtoupper"], 1, 4);
+  addQ("Random number (no params)", ["rndm()", "ran()", "random()", "rand()"], 3, 4);
+  addQ("String length function", ["lengthstring()", "strlen()", "stringlen()", "lenstr()"], 1, 4);
+  addQ("ceil(10.01) output?", ["Error", "10", "Blank", "11"], 3, 4);
+  addQ("Days in month format", ["t", "n", "m", "d"], 0, 4);
+  addQ("Include syntax", ["include filename.php;", "include filename.inc;", "filename('include');", "include('filename.php');"], 3, 4);
+  addQ("Constant value cannot be changed", ["True", "False"], 0, 4);
+  addQ("Split string into array", ["Explode", "Destroy", "Implode", "Unset"], 0, 4);
+  addQ("Explode correct syntax", ["explode(int,string)", "explode(int,int)", "explode(string,string[,limit])", "explode(string,int)"], 2, 4);
+  addQ("First character uppercase", ["fsupper()", "ucfirst()", "firstcu()", "upperfs()"], 1, 4);
+  addQ("Include files for database connections", ["False", "True"], 1, 4);
+  addQ("Strip whitespace from end of string", ["rtrim()", "ctrim()", "strim()", "btrim()"], 0, 4);
+  addQ("Ordinal suffix format (st,nd,rd,th)", ["D", "C", "E", "S"], 3, 4);
+  addQ("Day of month without leading zeros", ["m", "d", "j", "z"], 2, 4);
+  addQ("String length function (second option)", ["lengthstring", "stringlen", "lenstr", "strlen"], 3, 4);
+  addQ("Implode syntax", ["implode(glue,pieces)", "implode(pieces)", "int implode(glue,pieces)", "implode(array pieces)"], 0, 4);
+  addQ("Lowercase am/pm format", ["a/p", "A/P", "am/pm", "a p"], 0, 4);
+  addQ("Part of string function", ["strpart", "partstr", "substr", "strsub"], 2, 4);
+  addQ("Include file only once", ["include_once", "include require", "require_once", "require"], 2, 4);
+  addQ("Three-letter day format", ["day", "DAY", "d", "D"], 3, 4);
+  addQ("Maximum value syntax", ["max(value)", "top()", "big()", "high()"], 0, 4);
+  addQ("Number format with thousands", ["Format digit", "Set digit", "number_format()", "Number set"], 2, 4);
+
+  // ===================== QUIZ ENGINE =====================
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function getQuestionsByModule(moduleId) {
+    if (moduleId === "all") return shuffleArray([...MASTER_QUESTIONS]);
+    return shuffleArray(MASTER_QUESTIONS.filter(q => q.module === parseInt(moduleId.replace("module", ""))));
+  }
+
+  let currentQuestions = [];
+  let selectedAnswers = [];
+  let quizSubmitted = false;
+
+  function renderQuiz() {
+    const container = document.getElementById("quizRenderArea");
+    if (!container) return;
+    
+    if (currentQuestions.length === 0) {
+      container.innerHTML = `<div class="score-area">✨ No questions available. ✨</div>`;
+      return;
+    }
+    
+    let html = `<div class="quiz-form">`;
+    
+    currentQuestions.forEach((q, idx) => {
+      const selectedVal = selectedAnswers[idx] !== undefined && selectedAnswers[idx] !== null ? selectedAnswers[idx] : -1;
+      const isCorrect = quizSubmitted && selectedVal !== -1 && selectedVal === q.correct;
+      const isWrong = quizSubmitted && selectedVal !== -1 && selectedVal !== q.correct;
+      const cardClass = isCorrect ? 'correct-highlight' : (isWrong ? 'wrong-highlight' : '');
+      
+      html += `<div class="question-card ${cardClass}">
+        <div class="q-text">${idx+1}. ${q.text}</div>
+        <div class="options">`;
+      
+      q.options.forEach((opt, optIdx) => {
+        const checkedAttr = (selectedVal === optIdx) ? 'checked' : '';
+        const disabledAttr = quizSubmitted ? 'disabled' : '';
+        const isCorrectAnswer = quizSubmitted && optIdx === q.correct;
+        const correctMark = isCorrectAnswer && quizSubmitted ? ' ✓' : '';
+        const styleAttr = isCorrectAnswer && quizSubmitted ? 'border-color: #4ade80; background: rgba(74,222,128,0.15);' : '';
+        
+        html += `<label class="option-label" style="${styleAttr}">
+          <input type="radio" name="q${idx}" value="${optIdx}" ${checkedAttr} ${disabledAttr} data-qidx="${idx}" data-oidx="${optIdx}">
+          ${opt}${correctMark}
+        </label>`;
+      });
+      
+      html += `</div>`;
+      
+      if (quizSubmitted && selectedVal !== -1 && selectedVal !== q.correct) {
+        const correctAnswerText = q.options[q.correct];
+        html += `<div class="answer-feedback">
+          ❌ Your answer: ${selectedVal !== -1 ? q.options[selectedVal] : "Not answered"}<br>
+          ✅ Correct answer: ${correctAnswerText}
+        </div>`;
+      } else if (quizSubmitted && selectedVal !== -1 && selectedVal === q.correct) {
+        html += `<div class="answer-feedback correct-feedback" style="background:rgba(74,222,128,0.1);">
+          ✓ Correct!
+        </div>`;
+      }
+      
+      html += `</div>`;
+    });
+    
+    html += `<div class="action-bar">
+      <button class="btn btn-primary" id="submitQuizBtn">✅ Submit Answers</button>
+      <button class="btn btn-secondary" id="resetQuizBtn">⟳ Reset Answers</button>
+      ${quizSubmitted ? `<button class="btn btn-warning" id="retakeBtn">🔄 Retake Quiz</button>` : ''}
+    </div>`;
+    
+    if (quizSubmitted) {
+      let correctCount = 0;
+      const wrongList = [];
+      currentQuestions.forEach((q, idx) => {
+        const selectedVal = selectedAnswers[idx];
+        if (selectedVal !== undefined && selectedVal !== null && selectedVal === q.correct) {
+          correctCount++;
+        } else if (selectedVal !== undefined && selectedVal !== null && selectedVal !== q.correct) {
+          wrongList.push({ question: q.text, yourAnswer: q.options[selectedVal], correctAnswer: q.options[q.correct] });
+        }
+      });
+      const total = currentQuestions.length;
+      const percentage = Math.round((correctCount/total)*100);
+      
+      html += `<div class="score-area">
+        <div class="score-text">🎯 Score: ${correctCount} / ${total} (${percentage}%)</div>`;
+      
+      if (correctCount === total) {
+        html += `<div class="perfect-score">🏆 PERFECT SCORE! Excellent work! 🏆</div>`;
+      }
+      html += `</div>`;
+      
+      if (wrongList.length > 0) {
+        html += `<div class="feedback-section">
+          <div class="feedback-title">📝 Questions to Review (${wrongList.length} wrong)</div>`;
+        wrongList.forEach((wrong, idx) => {
+          html += `<div class="wrong-answer-item">
+            <div class="wrong-question">${idx+1}. ${wrong.question}</div>
+            <div class="wrong-detail">❌ Your answer: <span>${wrong.yourAnswer}</span></div>
+            <div class="wrong-detail">✅ Correct answer: <span>${wrong.correctAnswer}</span></div>
+          </div>`;
+        });
+        html += `</div>`;
+      }
+    }
+    
+    container.innerHTML = html;
+    
+    if (!quizSubmitted) {
+      document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          const qidx = parseInt(e.target.getAttribute('data-qidx'));
+          const val = parseInt(e.target.value);
+          if (!isNaN(qidx)) selectedAnswers[qidx] = val;
+        });
+      });
+    }
+    
+    document.getElementById("submitQuizBtn")?.addEventListener("click", () => {
+      quizSubmitted = true;
+      renderQuiz();
+    });
+    
+    document.getElementById("resetQuizBtn")?.addEventListener("click", () => {
+      selectedAnswers = new Array(currentQuestions.length).fill(null);
+      quizSubmitted = false;
+      renderQuiz();
+    });
+    
+    document.getElementById("retakeBtn")?.addEventListener("click", () => {
+      currentQuestions = shuffleArray([...currentQuestions]);
+      selectedAnswers = new Array(currentQuestions.length).fill(null);
+      quizSubmitted = false;
+      renderQuiz();
+    });
+  }
+
+  function loadModule(moduleId) {
+    currentQuestions = getQuestionsByModule(moduleId);
+    selectedAnswers = new Array(currentQuestions.length).fill(null);
+    quizSubmitted = false;
+    renderQuiz();
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      loadModule(btn.getAttribute("data-module"));
+    });
+  });
+
+  loadModule("module1");
+</script>
+</body>
+</html>
